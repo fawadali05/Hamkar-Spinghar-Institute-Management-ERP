@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Staff Directory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">👥 Employees & Staff Directory</h3>
+        <p class="text-muted m-0">Directory database of instructors, coordinators, admin staff, lab assistants and security personnel.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+            ➕ REGISTER NEW STAFF
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Photo</th>
+                        <th>Employee ID</th>
+                        <th>Full Name</th>
+                        <th>Designation</th>
+                        <th>Phone Number</th>
+                        <th>Joining Date</th>
+                        <th>Salary (AFN)</th>
+                        <th>Status</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staff %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/staff/' + s.photo if s.photo else 'default_staff.png') }}" 
+                                 class="rounded-circle border" style="width: 40px; height: 40px; object-fit: cover;" alt="staff img">
+                        </td>
+                        <td><b>{{ s.employee_id_str }}</b></td>
+                        <td>{{ s.full_name }}<br/><small class="text-muted">{{ s.cnic }}</small></td>
+                        <td><span class="badge bg-secondary">{{ s.designation }}</span></td>
+                        <td>{{ s.phone }}</td>
+                        <td>{{ s.joining_date }}</td>
+                        <td><b>{{ s.salary | comma_format }}</b></td>
+                        <td>
+                            <span class="badge {% if s.status == 'Active' %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ s.status }}
+                            </span>
+                        </td>
+                        <td class="text-center no-print">
+                            <div class="btn-group">
+                                <a href="{{ url_for('main.staff_card_pdf', id=s.id) }}" class="btn btn-sm btn-outline-info">🪪 ID Card</a>
+                                <a href="{{ url_for('main.edit_staff', id=s.id) }}" class="btn btn-sm btn-outline-secondary">✏️ Edit</a>
+                                {% if session.get('role') == 'Super Admin' %}
+                                <form action="{{ url_for('main.delete_staff', id=s.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete employee from ERP database?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">🚫 Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="addStaffModalLabel">➕ Register Institute Employee</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.staff_list') }}" method="POST" enctype="multipart/form-data">
+                    <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1">👤 Personal Biographical details</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label font-weight-semibold">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="cnic" class="form-label font-weight-semibold">CNIC / Tazkira No *</label>
+                            <input type="text" class="form-control" id="cnic" name="cnic" required placeholder="e.g. 101-223344-1">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="phone" class="form-label font-weight-semibold">Mobile Number *</label>
+                            <input type="text" class="form-control" id="phone" name="phone" required placeholder="e.g. +93 789 222 333">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="staff@example.com">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="photo" class="form-label">Employee Picture</label>
+                            <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Resident Physical Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2"></textarea>
+                    </div>
+
+                    <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1 mt-3">⚙️ Professional Assignment & Salaries</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="designation" class="form-label font-weight-semibold">Designation / Role *</label>
+                            <select class="form-select" id="designation" name="designation" required>
+                                <option value="Teacher" selected>Teacher</option>
+                                <option value="Receptionist">Receptionist / Admission Officer</option>
+                                <option value="Accountant">Accountant</option>
+                                <option value="Lab Assistant">Lab Assistant</option>
+                                <option value="Store Keeper">Store Keeper</option>
+                                <option value="Office Staff">Office Staff</option>
+                                <option value="Security Guard">Security Guard</option>
+                                <option value="Cleaner">Cleaner</option>
+                                <option value="HR">HR Officer</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="department_id" class="form-label">Assigned Department</label>
+                            <select class="form-select" id="department_id" name="department_id">
+                                <option value="">General (No specific dept)</option>
+                                {% for d in departments %}
+                                <option value="{{ d.id }}">{{ d.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="salary" class="form-label font-weight-semibold">Monthly Base Salary (AFN) *</label>
+                            <input type="number" class="form-control" id="salary" name="salary" min="0" value="15000" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="joining_date" class="form-label font-weight-semibold">Joining Date *</label>
+                            <input type="date" class="form-control" id="joining_date" name="joining_date" value="{{ today_date }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="qualification" class="form-label">Highest Qualification</label>
+                            <input type="text" class="form-control" id="qualification" name="qualification" placeholder="e.g. Master in IT, B.Sc. EE">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="experience" class="form-label">Professional Prior Experience Details</label>
+                        <input type="text" class="form-control" id="experience" name="experience" placeholder="e.g. 5 years senior trainer at center...">
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 ENROLL EMPLOYEE RECORD</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Active Batches{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">📅 Vocational Batches</h3>
+        <p class="text-muted m-0">Manage training session schedules, classroom configurations, shifts, and senior instructor assignments.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#addBatchModal">
+            ➕ CREATE ACTIVE BATCH
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Batch Code</th>
+                        <th>Batch Title / Designation</th>
+                        <th>Program Course</th>
+                        <th>Shift & Timings</th>
+                        <th>Instructor Assigned</th>
+                        <th>Location/Room</th>
+                        <th>Students Roster</th>
+                        <th>Status</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in batches %}
+                    <tr>
+                        <td><b>{{ b.code }}</b></td>
+                        <td>{{ b.name }}</td>
+                        <td><small>{{ b.course.name if b.course else 'N/A' }}</small></td>
+                        <td>{{ b.shift }}</td>
+                        <td><small>{{ b.teacher.full_name if b.teacher else 'Unassigned' }}</small></td>
+                        <td>{{ b.room or 'N/A' }}</td>
+                        <td><b>{{ b.current_students }}</b> / {{ b.max_students }}</td>
+                        <td>
+                            <span class="badge {% if b.status == 'Active' %}bg-success{% elif b.status == 'Completed' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ b.status }}
+                            </span>
+                        </td>
+                        <td class="text-center no-print">
+                            <div class="btn-group">
+                                <a href="{{ url_for('main.edit_batch', id=b.id) }}" class="btn btn-sm btn-outline-secondary">✏️ Edit</a>
+                                {% if session.get('role') == 'Super Admin' %}
+                                <form action="{{ url_for('main.delete_batch', id=b.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this batch?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">🚫 Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Batch Modal -->
+<div class="modal fade" id="addBatchModal" tabindex="-1" aria-labelledby="addBatchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="addBatchModalLabel">➕ Setup Active Vocational Batch</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.batches') }}" method="POST">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="code" class="form-label font-weight-semibold">Batch Code *</label>
+                            <input type="text" class="form-control" id="code" name="code" placeholder="e.g. B-ELEC-01" required>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label for="name" class="form-label font-weight-semibold">Batch Name/Title *</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Morning Wiring Session" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="course_id" class="form-label font-weight-semibold">Assigned Program Course *</label>
+                            <select class="form-select" id="course_id" name="course_id" required>
+                                {% for c in courses %}
+                                <option value="{{ c.id }}">{{ c.name }} ({{ c.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="teacher_id" class="form-label">Senior Instructor Assigned</label>
+                            <select class="form-select" id="teacher_id" name="teacher_id">
+                                <option value="">Select senior teacher...</option>
+                                {% for t in teachers %}
+                                <option value="{{ t.id }}">{{ t.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="shift" class="form-label font-weight-semibold">Shift Timing *</label>
+                            <select class="form-select" id="shift" name="shift" required>
+                                <option value="Morning Shift">Morning Shift</option>
+                                <option value="Evening Shift">Evening Shift</option>
+                                <option value="Weekend Shift">Weekend Shift</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="room" class="form-label">Classroom / Lab Location</label>
+                            <input type="text" class="form-control" id="room" name="room" placeholder="e.g. Lab Room 3">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="max_students" class="form-label font-weight-semibold">Max Student Capacity *</label>
+                            <input type="number" class="form-control" id="max_students" name="max_students" min="1" value="30" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="start_date" class="form-label">Course Commencement Date</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date" value="{{ today_date }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="end_date" class="form-label">Course Completion Target Date</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date">
+                        </div>
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 REGISTER TRAINING BATCH</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

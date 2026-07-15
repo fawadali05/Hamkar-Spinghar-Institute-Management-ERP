@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Collect Student Fee{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">💰 Accountant - Student Fee Roster</h3>
+        <p class="text-muted m-0">Collect fees, apply dynamic discounts or scholarships, track installments & outstanding dues.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#collectFeeModal">
+            ➕ COLLECT STUDENT FEE
+        </button>
+        <a href="{{ url_for('main.fees_reports') }}" class="btn btn-outline-success">📋 Collections Report</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Roster of Fee Receipts</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Receipt No</th>
+                        <th>Student Name</th>
+                        <th>Course Program</th>
+                        <th>Date Paid</th>
+                        <th>Total Paid (AFN)</th>
+                        <th>Outstanding Due</th>
+                        <th>Payment Mode</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td><b>{{ p.receipt_no }}</b></td>
+                        <td>{{ p.student.name if p.student else 'N/A' }}<br/><small class="text-muted">{{ p.student.student_id_str if p.student else 'N/A' }}</small></td>
+                        <td><small>{{ p.course.name if p.course else 'N/A' }}</small></td>
+                        <td>{{ p.date_paid }}</td>
+                        <td><b class="text-success">{{ p.total_paid | comma_format }}</b></td>
+                        <td><b class="text-danger">{{ p.remaining_due | comma_format }}</b></td>
+                        <td>{{ p.payment_mode }}</td>
+                        <td class="text-center no-print">
+                            <a href="{{ url_for('main.print_receipt', id=p.id) }}" class="btn btn-sm btn-outline-success">🖨️ Print Receipt</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Collect Fee Modal -->
+<div class="modal fade" id="collectFeeModal" tabindex="-1" aria-labelledby="collectFeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="collectFeeModalLabel">➕ Collect Student Fee Payment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.student_fees') }}" method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="student_id" class="form-label font-weight-semibold">Select Student *</label>
+                            <select class="form-select" id="student_id" name="student_id" required>
+                                <option value="">Choose student...</option>
+                                {% for s in students %}
+                                <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id_str }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="course_id" class="form-label font-weight-semibold">Assigned Program Course *</label>
+                            <select class="form-select" id="course_id" name="course_id" required>
+                                <option value="">Choose course...</option>
+                                {% for c in courses %}
+                                <option value="{{ c.id }}">{{ c.name }} ({{ c.code }}) - Fee: {{ c.course_fee }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-12"><h6 class="text-orange font-weight-bold mb-3">💰 Collection Item Details (AFN)</h6></div>
+                        <div class="col-md-3 mb-3">
+                            <label for="admission_fee_paid" class="form-label">Admission Fee Paid</label>
+                            <input type="number" class="form-control fee-calc" id="admission_fee_paid" name="admission_fee_paid" value="0" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="monthly_fee_paid" class="form-label">Monthly Tuition Paid</label>
+                            <input type="number" class="form-control fee-calc" id="monthly_fee_paid" name="monthly_fee_paid" value="0" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="lab_fee_paid" class="form-label">Practical Lab Paid</label>
+                            <input type="number" class="form-control fee-calc" id="lab_fee_paid" name="lab_fee_paid" value="0" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="exam_fee_paid" class="form-label">Exam Fee Paid</label>
+                            <input type="number" class="form-control fee-calc" id="exam_fee_paid" name="exam_fee_paid" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="certificate_fee_paid" class="form-label">Certificate Fee Paid</label>
+                            <input type="number" class="form-control fee-calc" id="certificate_fee_paid" name="certificate_fee_paid" value="0" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="library_fee_paid" class="form-label">Library Fee Paid</label>
+                            <input type="number" class="form-control fee-calc" id="library_fee_paid" name="library_fee_paid" value="0" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="registration_fee_paid" class="form-label">Registration Fee Paid</label>
+                            <input type="number" class="form-control fee-calc" id="registration_fee_paid" name="registration_fee_paid" value="0" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="other_charges_paid" class="form-label">Other Extra Charges</label>
+                            <input type="number" class="form-control fee-calc" id="other_charges_paid" name="other_charges_paid" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-12"><h6 class="text-orange font-weight-bold mb-3">🏷️ Discounts, Scholarships & Fines (AFN)</h6></div>
+                        <div class="col-md-4 mb-3">
+                            <label for="scholarship_applied" class="form-label text-success font-weight-bold">Scholarship Applied (-)</label>
+                            <input type="number" class="form-control fee-calc text-success" id="scholarship_applied" name="scholarship_applied" value="0" min="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="discount_applied" class="form-label text-success font-weight-bold">Discount Applied (-)</label>
+                            <input type="number" class="form-control fee-calc text-success" id="discount_applied" name="discount_applied" value="0" min="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="fine_applied" class="form-label text-danger font-weight-bold">Late Penalty Fine (+)</label>
+                            <input type="number" class="form-control fee-calc text-danger" id="fine_applied" name="fine_applied" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-12"><h6 class="text-primary-custom font-weight-bold mb-3">🏦 Net Totals & Payment Channels</h6></div>
+                        <div class="col-md-4 mb-3">
+                            <label for="payment_mode" class="form-label">Payment Channel</label>
+                            <select class="form-select" id="payment_mode" name="payment_mode">
+                                <option value="Cash" selected>Cash Payment</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Cheque">Cheque Voucher</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="remaining_due" class="form-label font-weight-bold text-danger">Remaining Outstanding Due</label>
+                            <input type="number" class="form-control text-danger font-weight-bold" id="remaining_due" name="remaining_due" value="0" min="0" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="date_paid" class="form-label">Payment Date</label>
+                            <input type="date" class="form-control" id="date_paid" name="date_paid" value="{{ today_date }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label">Extra Remarks / Installment Details</label>
+                        <input type="text" class="form-control" id="remarks" name="remarks" placeholder="e.g. Installment 1 of 3 paid">
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success px-4">💾 LOG TRANSACTION</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

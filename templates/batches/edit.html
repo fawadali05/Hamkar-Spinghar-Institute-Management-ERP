@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Edit Batch Parameters{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">✏️ Edit Batch Parameters</h3>
+        <p class="text-muted">Modify training schedules, shifts, classroom sizes, status or assigned senior teachers.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Batch Editor - {{ batch.name }} ({{ batch.code }})</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.edit_batch', id=batch.id) }}" method="POST">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="code" class="form-label font-weight-semibold">Batch Code</label>
+                    <input type="text" class="form-control bg-light" id="code" value="{{ batch.code }}" readonly>
+                    <small class="text-muted">Batch codes are permanent.</small>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label for="name" class="form-label font-weight-semibold">Batch Name/Title *</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ batch.name }}" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="course_id" class="form-label font-weight-semibold">Assigned Program Course *</label>
+                    <select class="form-select" id="course_id" name="course_id" required>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if batch.course_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="teacher_id" class="form-label">Senior Instructor Assigned</label>
+                    <select class="form-select" id="teacher_id" name="teacher_id">
+                        <option value="">Select senior teacher...</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}" {% if batch.teacher_id == t.id %}selected{% endif %}>{{ t.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="shift" class="form-label font-weight-semibold">Shift Timing *</label>
+                    <select class="form-select" id="shift" name="shift" required>
+                        <option value="Morning Shift" {% if batch.shift == 'Morning Shift' %}selected{% endif %}>Morning Shift</option>
+                        <option value="Evening Shift" {% if batch.shift == 'Evening Shift' %}selected{% endif %}>Evening Shift</option>
+                        <option value="Weekend Shift" {% if batch.shift == 'Weekend Shift' %}selected{% endif %}>Weekend Shift</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="room" class="form-label">Classroom / Lab Location</label>
+                    <input type="text" class="form-control" id="room" name="room" value="{{ batch.room or '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="max_students" class="form-label font-weight-semibold">Max Student Capacity *</label>
+                    <input type="number" class="form-control" id="max_students" name="max_students" value="{{ batch.max_students }}" min="1" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="status" class="form-label font-weight-bold text-orange">Batch Session Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="Active" {% if batch.status == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Inactive" {% if batch.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                        <option value="Completed" {% if batch.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="start_date" class="form-label">Course Commencement Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ batch.start_date }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="end_date" class="form-label">Course Completion Target Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" value="{{ batch.end_date }}">
+                </div>
+            </div>
+
+            <div class="text-end border-top pt-3">
+                <a href="{{ url_for('main.batches') }}" class="btn btn-outline-secondary me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">💾 SAVE BATCH PARAMETERS</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

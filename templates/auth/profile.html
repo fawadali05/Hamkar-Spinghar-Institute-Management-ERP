@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold mb-4">👤 My Account Profile</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 text-center mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='uploads/users/' + user.profile_pic if user.profile_pic else 'default_user.png') }}" 
+                     class="img-fluid rounded-circle mb-3 border shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Profile Pic">
+                <h4>{{ user.full_name }}</h4>
+                <p class="text-orange font-weight-bold">{{ user.role }}</p>
+                <span class="badge {% if user.status == 'Active' %}bg-success{% else %}bg-danger{% endif %}">{{ user.status }}</span>
+                <p class="text-muted mt-3" style="font-size: 0.8rem;">Last Login: <br/><b>{{ user.last_login or 'Never' }}</b></p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary-custom text-white">
+                <h5 class="m-0">Edit Profile & Change Password</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('main.profile') }}" method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold">System Username</label>
+                            <input type="text" class="form-control bg-light" value="{{ user.username }}" readonly>
+                            <small class="text-muted">Username cannot be changed (Offline Policy).</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold">System Role</label>
+                            <input type="text" class="form-control bg-light" value="{{ user.role }}" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label font-weight-bold">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.full_name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label font-weight-bold">Email ID</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label font-weight-bold">Contact Number</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ user.phone or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profile_pic" class="form-label font-weight-bold">Profile Picture</label>
+                            <input type="file" class="form-control" id="profile_pic" name="profile_pic" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <div class="row border-top pt-3 mt-3">
+                        <div class="col-md-12">
+                            <h6 class="text-orange font-weight-bold mb-3">🔒 Change Secure Password</h6>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="new_password" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="new_password" name="new_password" placeholder="Leave blank if you do not want to change it">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary px-4 mt-3">💾 SAVE PROFILE DETAILS</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

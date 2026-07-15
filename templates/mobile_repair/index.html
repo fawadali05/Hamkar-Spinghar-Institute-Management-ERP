@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Mobile Repair CRM{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">📱 Mobile Repair Department CRM</h3>
+        <p class="text-muted m-0">Customer device intake registry, status tracking, hardware diagnostics, and warranty invoice sheets.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#addRepairModal">
+            ➕ REGISTER REPAIR JOB
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Active Repair Job Tickets</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ticket No</th>
+                        <th>Customer Name</th>
+                        <th>Device Brand & Model</th>
+                        <th>Problem Description</th>
+                        <th>Assigned Tech</th>
+                        <th>Est. Cost</th>
+                        <th>Job Status</th>
+                        <th class="text-center no-print" style="width: 250px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in repairs %}
+                    <tr>
+                        <td><b>{{ r.repair_no }}</b><br/><small class="text-muted">IMEI: {{ r.imei or '-' }}</small></td>
+                        <td><b>{{ r.customer_name }}</b><br/><small class="text-muted">{{ r.phone }}</small></td>
+                        <td>{{ r.brand }} {{ r.model }}<br/><small class="text-muted">Accs: {{ r.accessories or 'None' }}</small></td>
+                        <td><small class="text-muted">{{ r.problem | truncate(50) }}</small></td>
+                        <td><small>{{ r.technician_id or 'Unassigned' }}</small></td>
+                        <td><b>{{ r.estimated_cost | comma_format }} {{ system_settings.currency }}</b></td>
+                        <td>
+                            <span class="badge {% if r.status == 'Pending' %}bg-danger{% elif r.status == 'In Progress' %}bg-warning text-dark{% elif r.status == 'Completed' %}bg-primary{% else %}bg-success{% endif %}">
+                                {{ r.status }}
+                            </span>
+                        </td>
+                        <td class="text-center no-print">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#updateStatusModal{{ r.id }}">
+                                    ⚙️ Status
+                                </button>
+                                <a href="{{ url_for('main.repair_invoice_pdf', id=r.id) }}" class="btn btn-sm btn-outline-success">🖨️ Invoice</a>
+                            </div>
+                            
+                            <!-- Update Status Modal -->
+                            <div class="modal fade text-start" id="updateStatusModal{{ r.id }}" tabindex="-1" aria-labelledby="updateLabel{{ r.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary-custom text-white">
+                                            <h5 class="modal-title" id="updateLabel{{ r.id }}">⚙️ Update Job Status - {{ r.repair_no }}</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form action="{{ url_for('main.update_repair_status', id=r.id) }}" method="POST">
+                                                <div class="mb-3">
+                                                    <label for="status_{{ r.id }}" class="form-label font-weight-semibold">Workflow Status *</label>
+                                                    <select class="form-select" id="status_{{ r.id }}" name="status" required>
+                                                        <option value="Pending" {% if r.status == 'Pending' %}selected{% endif %}>Pending Diagnosis</option>
+                                                        <option value="In Progress" {% if r.status == 'In Progress' %}selected{% endif %}>In Progress (Repairing)</option>
+                                                        <option value="Completed" {% if r.status == 'Completed' %}selected{% endif %}>Completed (Awaiting customer)</option>
+                                                        <option value="Delivered" {% if r.status == 'Delivered' %}selected{% endif %}>Delivered & Paid (Close ticket)</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label for="final_cost_{{ r.id }}" class="form-label font-weight-semibold">Final Total Cost (AFN) *</label>
+                                                    <input type="number" class="form-control" id="final_cost_{{ r.id }}" name="final_cost" value="{{ r.final_cost or r.estimated_cost }}" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label for="parts_used_{{ r.id }}" class="form-label">Parts / SMD ICs Replaced</label>
+                                                    <input type="text" class="form-control" id="parts_used_{{ r.id }}" name="parts_used" value="{{ r.parts_used or '' }}" placeholder="e.g. Charging IC PM8916, OCA glass replacement">
+                                                </div>
+
+                                                <div class="text-end border-top pt-3">
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary btn-sm px-3">💾 SAVE ADJUSTMENTS</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Register Repair Job Modal -->
+<div class="modal fade" id="addRepairModal" tabindex="-1" aria-labelledby="addRepairModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="addRepairModalLabel">➕ Register Mobile Repair Job Sheet</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.mobile_repair') }}" method="POST">
+                    <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1">👤 Customer & Device Specifications</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="customer_name" class="form-label font-weight-semibold">Customer Full Name *</label>
+                            <input type="text" class="form-control" id="customer_name" name="customer_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label font-weight-semibold">Customer Contact Phone *</label>
+                            <input type="text" class="form-control" id="phone" name="phone" required placeholder="e.g. +93 700 882233">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="brand" class="form-label font-weight-semibold">Device Brand *</label>
+                            <input type="text" class="form-control" id="brand" name="brand" placeholder="e.g. Samsung, Apple" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="model" class="form-label font-weight-semibold">Device Model *</label>
+                            <input type="text" class="form-control" id="model" name="model" placeholder="e.g. Galaxy S21 Ultra" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="imei" class="form-label">IMEI Number (Serial)</label>
+                            <input type="text" class="form-control" id="imei" name="imei">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="accessories" class="form-label">Accessories Received</label>
+                        <input type="text" class="form-control" id="accessories" name="accessories" placeholder="e.g. Charging adapter, sim tray, box">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="problem" class="form-label font-weight-semibold">Diagnostics Problem Description *</label>
+                        <textarea class="form-control" id="problem" name="problem" rows="3" placeholder="Explain symptoms, power curves, hardware issues..." required></textarea>
+                    </div>
+
+                    <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1 mt-3">🔧 Repairs Diagnostics & Cost estimates</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="technician_id" class="form-label">Assigned Senior Tech</label>
+                            <select class="form-select" id="technician_id" name="technician_id">
+                                <option value="">Select senior teacher/technician...</option>
+                                {% for tech in technicians %}
+                                <option value="{{ tech.id }}">{{ tech.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="estimated_cost" class="form-label font-weight-semibold">Estimated Repair Cost *</label>
+                            <input type="number" class="form-control" id="estimated_cost" name="estimated_cost" min="0" value="500" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="warranty_months" class="form-label">Warranty period (Months)</label>
+                            <input type="number" class="form-control" id="warranty_months" name="warranty_months" min="0" value="1">
+                        </div>
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 LOG DEVICE INTAKE</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

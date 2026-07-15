@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Inventory Stock{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">📦 Technical Inventory Stock</h3>
+        <p class="text-muted m-0">Catalog, organize, issue and track lab equipment, solar kits, network routers, mobile tools and furniture.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-3 me-2" data-bs-toggle="modal" data-bs-target="#addItemModal">
+            ➕ CATALOG NEW ITEM
+        </button>
+        <button type="button" class="btn btn-success px-3" data-bs-toggle="modal" data-bs-target="#newTxModal">
+            🔄 STOCK IN / OUT
+        </button>
+    </div>
+</div>
+
+<!-- Stock Alerts notice -->
+{% if alerts %}
+<div class="alert alert-warning border shadow-sm mb-4 p-3 animated">
+    <h5 class="font-weight-bold">⚠️ Minimum Stock level Alerts!</h5>
+    <ul class="m-0 ps-3">
+        {% for a in alerts %}
+        <li>
+            Item <b>{{ a.name }}</b> (Code: <code>{{ a.code }}</code>) is running low! Current Level: <span class="badge bg-danger">{{ a.quantity }}</span> units left (Minimum Level limit: {{ a.minimum_stock }}).
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Technical Stock Inventory Ledger</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item Code</th>
+                        <th>Item Name</th>
+                        <th>Workstation Dept</th>
+                        <th>Category</th>
+                        <th>Units in Stock</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Supplier Info</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in items %}
+                    <tr>
+                        <td><b>{{ i.code }}</b><br/><small class="text-muted">SKU: {{ i.sku or '-' }}</small></td>
+                        <td><b>{{ i.name }}</b></td>
+                        <td><small>{{ i.department }}</small></td>
+                        <td>{{ i.category or 'General' }}</td>
+                        <td>
+                            <span class="badge {% if i.quantity <= i.minimum_stock %}bg-danger{% else %}bg-secondary{% endif %}" style="font-size: 0.95rem;">
+                                {{ i.quantity }}
+                            </span>
+                        </td>
+                        <td><small>{{ i.location or '-' }}</small></td>
+                        <td>
+                            <span class="badge {% if i.status == 'In Stock' %}bg-success{% elif i.status == 'Low Stock' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ i.status }}
+                            </span>
+                        </td>
+                        <td><small>{{ i.supplier_name or 'N/A' }}<br/>{{ i.supplier_phone or '' }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Catalog Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="addItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="addItemModalLabel">➕ Catalog Technical Inventory Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.inventory') }}" method="POST">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="code" class="form-label font-weight-semibold">Item Code (Barcode) *</label>
+                            <input type="text" class="form-control" id="code" name="code" placeholder="e.g. LAB-MTR-002" required>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label for="name" class="form-label font-weight-semibold">Item / Equipment Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Digital Multimeter DT-830" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label font-weight-semibold">Target Department *</label>
+                            <select class="form-select" id="department" name="department" required>
+                                <option value="Electrical Department">Electrical Department</option>
+                                <option value="Solar Energy Department">Solar Energy Department</option>
+                                <option value="Computer Hardware Department">Computer Hardware Department</option>
+                                <option value="Networking Department">Networking Department</option>
+                                <option value="Mobile Repairing Department">Mobile Repairing Department</option>
+                                <option value="Office & Admin">Office & Administration</option>
+                                <option value="General & Furniture">Furniture & Utilities</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <input type="text" class="form-control" id="category" name="category" placeholder="e.g. Measuring Tools, Routers">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="sku" class="form-label">SKU Code</label>
+                            <input type="text" class="form-control" id="sku" name="sku">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="quantity" class="form-label font-weight-semibold">Starting Stock level *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="0" value="10" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="minimum_stock" class="form-label font-weight-semibold">Minimum Threshold Alert *</label>
+                            <input type="number" class="form-control" id="minimum_stock" name="minimum_stock" min="1" value="5" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="supplier_name" class="form-label">Supplier Business Name</label>
+                            <input type="text" class="form-control" id="supplier_name" name="supplier_name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="supplier_phone" class="form-label">Supplier Phone Number</label>
+                            <input type="text" class="form-control" id="supplier_phone" name="supplier_phone">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Storage Location (Cabinet / Shelf)</label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="e.g. Cabinet A, Shelf 3">
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 CATALOG EQUIPMENT</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Record Stock Transaction Modal -->
+<div class="modal fade" id="newTxModal" tabindex="-1" aria-labelledby="newTxModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="newTxModalLabel">🔄 Record Stock Transaction Ledger</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.inventory_transaction') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="item_id" class="form-label font-weight-semibold">Select Equipment *</label>
+                        <select class="form-select" id="item_id" name="item_id" required>
+                            <option value="">Choose item...</option>
+                            {% for i in items %}
+                            <option value="{{ i.id }}">{{ i.name }} (Code: {{ i.code }}) - In Stock: {{ i.quantity }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="type" class="form-label font-weight-semibold">Transaction Type *</label>
+                            <select class="form-select" id="type" name="type" required>
+                                <option value="Stock In" selected>Stock In (Increase)</option>
+                                <option value="Stock Out">Stock Out (Decrease/Disposal)</option>
+                                <option value="Issue">Issue Item (Temporary Loan)</option>
+                                <option value="Return">Return Item (Stock restore)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="quantity" class="form-label font-weight-semibold">Quantity Level *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="1" value="1" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="target_user_type" class="form-label">Beneficiary User Type</label>
+                            <select class="form-select" id="target_user_type" name="target_user_type">
+                                <option value="">None (Bulk adjustment)</option>
+                                <option value="Student">Student Roster</option>
+                                <option value="Staff">Employee / Staff</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="target_user_id" class="form-label">User Target Database ID</label>
+                            <input type="number" class="form-control" id="target_user_id" name="target_user_id" placeholder="e.g. 5">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label">Transaction Remarks</label>
+                        <input type="text" class="form-control" id="remarks" name="remarks" placeholder="Reason, damage state, etc.">
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 EXECUTE Stock TRANSACTION</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Discount Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">🏷️ Dynamic Discounts & Scholarships</h3>
+        <p class="text-muted m-0">Apply, track and approve special merit or need-based discount requests.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#requestDiscountModal">
+            ➕ REQUEST SPECIAL DISCOUNT
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Roster of Special Discount Approvals</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Discount Category</th>
+                        <th>Type Unit</th>
+                        <th>Discount Value</th>
+                        <th>Audit Status</th>
+                        <th>Approved / Rejected By</th>
+                        <th class="text-center no-print" style="width: 180px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in discounts %}
+                    <tr>
+                        <td><b>{{ d.student.name if d.student else 'N/A' }}</b></td>
+                        <td>{{ d.student.student_id_str if d.student else 'N/A' }}</td>
+                        <td>{{ d.discount_type }}</td>
+                        <td><span class="badge bg-secondary">{{ d.discount_type_unit }}</span></td>
+                        <td><b>{{ d.discount_value }}</b></td>
+                        <td>
+                            <span class="badge {% if d.status == 'Approved' %}bg-success{% elif d.status == 'Pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ d.status }}
+                            </span>
+                        </td>
+                        <td><small>{{ d.approved_by or 'Pending Review' }} {% if d.approved_date %}({{ d.approved_date }}){% endif %}</small></td>
+                        <td class="text-center no-print">
+                            {% if d.status == 'Pending' and session.get('role') == 'Super Admin' %}
+                            <div class="d-inline-flex gap-2">
+                                <form action="{{ url_for('main.approve_discount', id=d.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-sm btn-success">✔️ Approve</button>
+                                </form>
+                                <form action="{{ url_for('main.reject_discount', id=d.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-sm btn-danger">❌ Reject</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <span class="text-muted" style="font-size: 0.8rem;">Decision finalized</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Request Discount Modal -->
+<div class="modal fade" id="requestDiscountModal" tabindex="-1" aria-labelledby="requestDiscountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="requestDiscountModalLabel">➕ Request Scholarship / Discount</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.discount_approvals') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label font-weight-semibold">Select Student *</label>
+                        <select class="form-select" id="student_id" name="student_id" required>
+                            <option value="">Choose student...</option>
+                            {% for s in students %}
+                            <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id_str }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="discount_type" class="form-label font-weight-semibold">Discount Category *</label>
+                        <select class="form-select" id="discount_type" name="discount_type" required>
+                            <option value="Need-Based Discount">Need-Based Discount</option>
+                            <option value="Merit-Based Scholarship">Merit-Based Scholarship</option>
+                            <option value="Special Orphan Discount">Special Orphan Discount</option>
+                            <option value="Employee Child concession">Employee Child concession</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="discount_type_unit" class="form-label font-weight-semibold">Discount Type Unit *</label>
+                            <select class="form-select" id="discount_type_unit" name="discount_type_unit" required>
+                                <option value="Percentage">Percentage (%)</option>
+                                <option value="Fixed">Fixed Amount (AFN)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="discount_value" class="form-label font-weight-semibold">Discount Value *</label>
+                            <input type="number" class="form-control" id="discount_value" name="discount_value" min="1" value="10" required>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info py-2" style="font-size: 0.8rem;">
+                        ℹ️ <b>Approval Workflow:</b> Submitted discount requests will go to the Super Admin workstation dashboard. Approved values can then be applied during fee collections.
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 SUBMIT REQUEST</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Secure Login - Hamkar Spinghar ERP</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .login-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #ffffff;
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-header {
+            background: #ea580c;
+            color: #ffffff;
+            padding: 30px;
+            text-align: center;
+        }
+        .login-body {
+            padding: 40px 30px;
+        }
+        .btn-primary {
+            background-color: #1e3a8a;
+            border-color: #1e3a8a;
+            width: 100%;
+            padding: 12px;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: #13245c;
+            border-color: #13245c;
+        }
+        .form-control:focus {
+            border-color: #ea580c;
+            box-shadow: 0 0 0 0.25rem rgba(234, 88, 12, 0.25);
+        }
+        .text-orange {
+            color: #ea580c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card animated">
+        <div class="login-header">
+            <h4 class="m-0 font-weight-bold">HAMKAR SPINGHAR ERP</h4>
+            <small style="color: #ffedd5;">Technical & Vocational Training Center</small>
+        </div>
+        <div class="login-body">
+            <!-- Flash messages inside login -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} p-2" style="font-size: 0.85rem;" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('main.login') }}" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label font-weight-semibold">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter secure password" required>
+                </div>
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                        <label class="form-check-label" for="remember" style="font-size: 0.85rem;">Remember Me</label>
+                    </div>
+                    <a href="{{ url_for('main.forgot_password') }}" class="text-decoration-none text-orange" style="font-size: 0.85rem;">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">SECURE SIGN IN</button>
+            </form>
+        </div>
+        <div class="bg-light p-3 text-center border-top">
+            <small class="text-muted">Hamkar Spinghar Institute Management ERP v1.0 (Fully Offline)</small>
+        </div>
+    </div>
+
+</body>
+</html>

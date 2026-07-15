@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Edit Student Profile{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">✏️ Edit Student Profile: {{ student.name }}</h3>
+        <p class="text-muted">Modify student information, update batch rosters or progress status flags.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Student Profile Editor - {{ student.student_id_str }}</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.edit_student', id=student.id) }}" method="POST" enctype="multipart/form-data">
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3">👤 Basic Personal Information</h5>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="name" class="form-label font-weight-semibold">Student Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ student.name }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="father_name" class="form-label font-weight-semibold">Father's Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="father_name" name="father_name" value="{{ student.father_name }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="grand_father_name" class="form-label">Grandfather's Name</label>
+                    <input type="text" class="form-control" id="grand_father_name" name="grand_father_name" value="{{ student.grand_father_name or '' }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="cnic" class="form-label font-weight-semibold">CNIC / Tazkira / B-Form No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="cnic" name="cnic" value="{{ student.cnic }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="dob" class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" name="dob" value="{{ student.dob }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="gender" class="form-label">Gender</label>
+                    <select class="form-select" id="gender" name="gender">
+                        <option value="Male" {% if student.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if student.gender == 'Female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="blood_group" class="form-label">Blood Group</label>
+                    <select class="form-select" id="blood_group" name="blood_group">
+                        <option value="">Choose...</option>
+                        {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                        <option value="{{ bg }}" {% if student.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="nationality" class="form-label">Nationality</label>
+                    <input type="text" class="form-control" id="nationality" name="nationality" value="{{ student.nationality }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="photo" class="form-label">Student Photo (Update)</label>
+                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                </div>
+            </div>
+
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3 mt-4">📞 Contact & Communication Channels</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="phone" class="form-label font-weight-semibold">Mobile Phone Number <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="phone" name="phone" value="{{ student.phone }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="whatsapp" class="form-label">WhatsApp Number</label>
+                    <input type="text" class="form-control" id="whatsapp" name="whatsapp" value="{{ student.whatsapp or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="email" class="form-label">Email ID</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ student.email or '' }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="current_address" class="form-label font-weight-semibold">Current Resident Address</label>
+                    <textarea class="form-control" id="current_address" name="current_address" rows="2">{{ student.current_address }}</textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="permanent_address" class="form-label">Permanent Resident Address</label>
+                    <textarea class="form-control" id="permanent_address" name="permanent_address" rows="2">{{ student.permanent_address }}</textarea>
+                </div>
+            </div>
+
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3 mt-4">⚙️ Academic Status & Department Settings</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="department_id" class="form-label">Assigned Department</label>
+                    <select class="form-select" id="department_id" name="department_id">
+                        <option value="">Select...</option>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}" {% if student.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="course_id" class="form-label">Technical Course</label>
+                    <select class="form-select" id="course_id" name="course_id">
+                        <option value="">Select...</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if student.course_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="batch_id" class="form-label">Assigned Batch</label>
+                    <select class="form-select" id="batch_id" name="batch_id">
+                        <option value="">Select...</option>
+                        {% for b in batches %}
+                        <option value="{{ b.id }}" {% if student.batch_id == b.id %}selected{% endif %}>{{ b.name }} ({{ b.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="shift" class="form-label">Shift</label>
+                    <select class="form-select" id="shift" name="shift">
+                        <option value="Morning Shift" {% if student.shift == 'Morning Shift' %}selected{% endif %}>Morning Shift</option>
+                        <option value="Evening Shift" {% if student.shift == 'Evening Shift' %}selected{% endif %}>Evening Shift</option>
+                        <option value="Weekend Shift" {% if student.shift == 'Weekend Shift' %}selected{% endif %}>Weekend Shift</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="roll_number" class="form-label">Class Roll Number</label>
+                    <input type="text" class="form-control" id="roll_number" name="roll_number" value="{{ student.roll_number or '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="status" class="form-label font-weight-bold text-orange">Student status</label>
+                    <select class="form-select" id="status" name="status">
+                        {% for st in ['Active', 'Completed', 'Dropped', 'Suspended', 'Transferred'] %}
+                        <option value="{{ st }}" {% if student.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="completion_date" class="form-label">Completion Date</label>
+                    <input type="date" class="form-control" id="completion_date" name="completion_date" value="{{ student.completion_date }}">
+                </div>
+            </div>
+
+            <div class="mt-4 border-top pt-3 text-end">
+                <a href="{{ url_for('main.students_list') }}" class="btn btn-outline-secondary px-4 me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-5">💾 SAVE UPDATED STUDENT PROFILE</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

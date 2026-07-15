@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}ERP Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Alert -->
+<div class="row mb-4 animated">
+    <div class="col-md-12">
+        <div class="card text-white border-0 shadow-sm" style="background: linear-gradient(135deg, #0f172a, #1e293b); border-left: 6px solid var(--primary-orange) !important;">
+            <div class="card-body p-4 d-flex align-items-center">
+                <div>
+                    <h2 class="m-0 font-weight-bold" style="color: #ffffff; letter-spacing: 0.5px;">🏢 HAMKAR SPINGHAR TECHNICAL ERP</h2>
+                    <p class="m-0 mt-1 text-light opacity-90" style="font-size: 0.95rem;">
+                        Logged in as: <b style="color: var(--primary-orange);">{{ session.get('full_name') }}</b> ({{ session.get('role') }}) | Offline Station Year: <span class="badge bg-warning text-dark">{{ system_settings.session_year }}</span>
+                    </p>
+                </div>
+                <div class="ms-auto d-none d-md-block text-end">
+                    <h5 class="m-0" style="color: var(--primary-orange);">📅 {{ today_date }}</h5>
+                    <small class="text-light opacity-50">Local Workstation Clock</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4 animated" style="animation-delay: 0.1s;">
+    <!-- Active Students Card -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 5px solid var(--primary-blue) !important;">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.75rem;">Active Students</small>
+                        <h2 class="font-weight-bold m-0 mt-1">{{ active_students }}</h2>
+                    </div>
+                    <div class="ms-auto" style="font-size: 2.5rem;">🎓</div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">Total Enrolled roster: <b>{{ total_students }}</b></small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Active Teachers & Staff Card -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 5px solid var(--primary-orange) !important;">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.75rem;">Instructors & Staff</small>
+                        <h2 class="font-weight-bold m-0 mt-1">{{ total_staff }}</h2>
+                    </div>
+                    <div class="ms-auto" style="font-size: 2.5rem;">👥</div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">Senior Teachers: <b>{{ total_teachers }}</b></small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Today's Collections Card -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 5px solid #16a34a !important;">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.75rem;">Today's Income</small>
+                        <h2 class="font-weight-bold m-0 mt-1">{{ today_income | comma_format if today_income else '0' }} <span style="font-size: 1rem;">{{ system_settings.currency }}</span></h2>
+                    </div>
+                    <div class="ms-auto" style="font-size: 2.5rem;">💵</div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">Dues Pending Collect: <b>{{ pending_due | comma_format }}</b></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Courses / Certs Card -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 5px solid #eab308 !important;">
+            <div class="card-body py-4">
+                <div class="d-flex align-items-center">
+                    <div>
+                        <small class="text-muted text-uppercase font-weight-bold" style="font-size: 0.75rem;">Certificates Issued</small>
+                        <h2 class="font-weight-bold m-0 mt-1">{{ certificates_issued }}</h2>
+                    </div>
+                    <div class="ms-auto" style="font-size: 2.5rem;">📜</div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">Active Tech Courses: <b>{{ total_courses }}</b></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts & Quick Actions -->
+<div class="row mb-4 animated" style="animation-delay: 0.2s;">
+    <!-- Financial Chart.js widget -->
+    <div class="col-md-8 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex align-items-center">
+                <h5 class="m-0 font-weight-bold text-primary-custom">📈 Financial Cash Flow Analytics (Last 6 Months)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="financialRatiosChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions Panel -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="m-0 font-weight-bold text-primary-custom">⚡ Quick Action Hub</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if session.get('role') in ['Super Admin', 'Receptionist / Admission Officer'] %}
+                    <a href="{{ url_for('main.add_student') }}" class="btn btn-outline-primary text-start py-2">
+                        ➕ Register New Student
+                    </a>
+                    {% endif %}
+                    
+                    {% if session.get('role') in ['Super Admin', 'Accountant'] %}
+                    <a href="{{ url_for('main.student_fees') }}" class="btn btn-outline-success text-start py-2">
+                        💵 Collect Student Fee
+                    </a>
+                    <a href="{{ url_for('main.expenses') }}" class="btn btn-outline-danger text-start py-2">
+                        💸 Record Expense Voucher
+                    </a>
+                    {% endif %}
+                    
+                    {% if session.get('role') in ['Super Admin', 'Teacher'] %}
+                    <a href="{{ url_for('main.exams') }}" class="btn btn-outline-warning text-start py-2">
+                        📝 Record Examination Marks
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('main.mobile_repair') }}" class="btn btn-outline-info text-start py-2">
+                        📱 Mobile Repair Workstation
+                    </a>
+                </div>
+                
+                <div class="border-top pt-3 mt-3">
+                    <h6 class="font-weight-bold text-orange mb-2">📊 Standard PDF Reports</h6>
+                    <div class="row row-cols-2 g-2">
+                        <div class="col"><a href="{{ url_for('main.print_general_report', module='students') }}" class="btn btn-sm btn-light w-100">Students PDF</a></div>
+                        <div class="col"><a href="{{ url_for('main.print_general_report', module='staff') }}" class="btn btn-sm btn-light w-100">Employees PDF</a></div>
+                        <div class="col"><a href="{{ url_for('main.print_general_report', module='fee_collections') }}" class="btn btn-sm btn-light w-100">Fees PDF</a></div>
+                        <div class="col"><a href="{{ url_for('main.print_general_report', module='inventory_equipment') }}" class="btn btn-sm btn-light w-100">Inventory PDF</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row animated" style="animation-delay: 0.3s;">
+    <!-- Upcoming Classes / Batches -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="m-0 font-weight-bold text-primary-custom">📅 Batches Schedule (Starting Soon)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover m-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Batch Name</th>
+                                <th>Shift</th>
+                                <th>Course</th>
+                                <th>Start Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in upcoming_classes %}
+                            <tr>
+                                <td><b>{{ b.name }}</b><br/><small class="text-muted">{{ b.code }}</small></td>
+                                <td>{{ b.shift }}</td>
+                                <td>{{ b.course.name if b.course else 'N/A' }}</td>
+                                <td>{{ b.start_date }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No upcoming batches configured or scheduled yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Audit Trail -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="m-0 font-weight-bold text-primary-custom">🚨 Recent Activities (System Audit Trail)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for log in recent_activities %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 font-weight-bold text-primary-custom">{{ log.action }}</h6>
+                            <small class="text-muted">{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-1 text-muted" style="font-size: 0.85rem;">{{ log.details }}</p>
+                        <small class="text-orange">By: {{ log.username }}</small>
+                    </div>
+                    {% else %}
+                    <div class="p-4 text-center text-muted">System is starting clean. No activities written yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('financialRatiosChart').getContext('2d');
+        
+        // Pass chart data dynamically from routes!
+        const months = {{ months | tojson }};
+        const incomes = {{ income_chart_data | tojson }};
+        const expenses = {{ expense_chart_data | tojson }};
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        label: 'Gross Collections (AFN)',
+                        data: incomes,
+                        backgroundColor: '#1e3a8a',
+                        borderColor: '#1e3a8a',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Total Expenses (AFN)',
+                        data: expenses,
+                        backgroundColor: '#ea580c',
+                        borderColor: '#ea580c',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f1f5f9'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Employee Attendance Log{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">✔️ Employee Daily Attendance Log</h3>
+        <p class="text-muted">Take or update daily attendance sheets for instructors, receptionists and other institute staff.</p>
+    </div>
+</div>
+
+<!-- Date Selection Form -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.staff_attendance') }}" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="date" class="form-label font-weight-bold">Select Log Date</label>
+                <input type="date" class="form-control" id="date" name="date" value="{{ att_date }}" required>
+            </div>
+            <div class="col-md-4 d-grid">
+                <button type="submit" class="btn btn-primary">📅 LOAD EMPLOYEE ROSTER</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if staff %}
+<!-- Roster Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white d-flex align-items-center">
+        <h5 class="m-0">Employee Roster - {{ att_date }}</h5>
+        <span class="badge bg-secondary ms-auto">Staff count: {{ staff|length }}</span>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('main.staff_attendance') }}">
+            <!-- Pass dates context -->
+            <input type="hidden" name="date" value="{{ att_date }}">
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Full Name</th>
+                            <th>Designation</th>
+                            <th>Attendance Status</th>
+                            <th>Remarks / Explanation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in staff %}
+                        <tr>
+                            <td><b>{{ s.employee_id_str }}</b></td>
+                            <td>{{ s.full_name }}</td>
+                            <td><span class="badge bg-secondary">{{ s.designation }}</span></td>
+                            <td>
+                                <!-- Status Radios -->
+                                {% set saved_status = recorded_statuses.get(s.id, 'Present') %}
+                                <div class="d-flex gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="pres_{{ s.id }}" value="Present" {% if saved_status == 'Present' %}checked{% endif %}>
+                                        <label class="form-check-label text-success font-weight-bold" for="pres_{{ s.id }}">P</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="abs_{{ s.id }}" value="Absent" {% if saved_status == 'Absent' %}checked{% endif %}>
+                                        <label class="form-check-label text-danger font-weight-bold" for="abs_{{ s.id }}">A</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="late_{{ s.id }}" value="Late" {% if saved_status == 'Late' %}checked{% endif %}>
+                                        <label class="form-check-label text-warning font-weight-bold" for="late_{{ s.id }}">L</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="leave_{{ s.id }}" value="Leave" {% if saved_status == 'Leave' %}checked{% endif %}>
+                                        <label class="form-check-label text-info font-weight-bold" for="leave_{{ s.id }}">Lv</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="half_{{ s.id }}" value="Half Day" {% if saved_status == 'Half Day' %}checked{% endif %}>
+                                        <label class="form-check-label text-primary font-weight-bold" for="half_{{ s.id }}">H</label>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm" name="remarks_{{ s.id }}" value="{{ recorded_remarks.get(s.id, '') }}" placeholder="Write remarks if any...">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3 text-end">
+                <button type="submit" class="btn btn-success px-5 py-2">💾 SAVE STAFF ATTENDANCE</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

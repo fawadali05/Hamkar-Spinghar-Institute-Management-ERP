@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Edit Employee Profile{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">✏️ Edit Employee Profile: {{ staff.full_name }}</h3>
+        <p class="text-muted">Modify biographical, department assignments, salary scale, or active status.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Employee Record Editor - {{ staff.employee_id_str }}</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.edit_staff', id=staff.id) }}" method="POST" enctype="multipart/form-data">
+            <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1">👤 Personal Biographical details</h6>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="full_name" class="form-label font-weight-semibold">Full Name *</label>
+                    <input type="text" class="form-control" id="full_name" name="full_name" value="{{ staff.full_name }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="cnic" class="form-label font-weight-semibold">CNIC / Tazkira No *</label>
+                    <input type="text" class="form-control" id="cnic" name="cnic" value="{{ staff.cnic }}" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="phone" class="form-label font-weight-semibold">Mobile Number *</label>
+                    <input type="text" class="form-control" id="phone" name="phone" value="{{ staff.phone }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ staff.email or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="photo" class="form-label">Employee Picture (Update)</label>
+                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="address" class="form-label">Resident Physical Address</label>
+                <textarea class="form-control" id="address" name="address" rows="2">{{ staff.address }}</textarea>
+            </div>
+
+            <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1 mt-3">⚙️ Professional Assignment & Salaries</h6>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="designation" class="form-label font-weight-semibold">Designation / Role *</label>
+                    <select class="form-select" id="designation" name="designation" required>
+                        {% for desig in ['Teacher', 'Receptionist', 'Accountant', 'Lab Assistant', 'Store Keeper', 'Office Staff', 'Security Guard', 'Cleaner', 'HR'] %}
+                        <option value="{{ desig }}" {% if staff.designation == desig %}selected{% endif %}>{{ desig }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="department_id" class="form-label">Assigned Department</label>
+                    <select class="form-select" id="department_id" name="department_id">
+                        <option value="">General (No specific dept)</option>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}" {% if staff.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="status" class="form-label font-weight-bold text-orange">Active Employment Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="Active" {% if staff.status == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Inactive" {% if staff.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                        <option value="Terminated" {% if staff.status == 'Terminated' %}selected{% endif %}>Terminated</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="salary" class="form-label font-weight-semibold">Monthly Base Salary (AFN) *</label>
+                    <input type="number" class="form-control" id="salary" name="salary" value="{{ staff.salary }}" min="0" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="joining_date" class="form-label font-weight-semibold">Joining Date *</label>
+                    <input type="date" class="form-control" id="joining_date" name="joining_date" value="{{ staff.joining_date }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="qualification" class="form-label">Highest Qualification</label>
+                    <input type="text" class="form-control" id="qualification" name="qualification" value="{{ staff.qualification or '' }}">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="experience" class="form-label">Prior Experience Details</label>
+                <input type="text" class="form-control" id="experience" name="experience" value="{{ staff.experience or '' }}">
+            </div>
+
+            <div class="text-end border-top pt-3">
+                <a href="{{ url_for('main.staff_list') }}" class="btn btn-outline-secondary me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">💾 SAVE UPDATED STAFF RECORD</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Register Student{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">📝 New Student Admission Registration</h3>
+        <p class="text-muted">Enter complete biographical and technical assignment details below.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom">
+        <h5 class="m-0 text-white">Student Admission Form</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.add_student') }}" method="POST" enctype="multipart/form-data">
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3">👤 Basic Personal Information</h5>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="name" class="form-label font-weight-semibold">Student Full Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="father_name" class="form-label font-weight-semibold">Father's Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="father_name" name="father_name" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="grand_father_name" class="form-label">Grandfather's Name</label>
+                    <input type="text" class="form-control" id="grand_father_name" name="grand_father_name">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="cnic" class="form-label font-weight-semibold">CNIC / Tazkira / B-Form No <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="cnic" name="cnic" required placeholder="e.g. 101-998833-1">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="dob" class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" name="dob">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="gender" class="form-label">Gender</label>
+                    <select class="form-select" id="gender" name="gender">
+                        <option value="Male" selected>Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="blood_group" class="form-label">Blood Group</label>
+                    <select class="form-select" id="blood_group" name="blood_group">
+                        <option value="">Choose...</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="nationality" class="form-label">Nationality</label>
+                    <input type="text" class="form-control" id="nationality" name="nationality" value="Afghan">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="photo" class="form-label font-weight-semibold">Student Photo</label>
+                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                </div>
+            </div>
+
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3 mt-4">📞 Contact & Communication Channels</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="phone" class="form-label font-weight-semibold">Mobile Phone Number <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="phone" name="phone" required placeholder="e.g. +93 789 000 000">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="whatsapp" class="form-label">WhatsApp Number</label>
+                    <input type="text" class="form-control" id="whatsapp" name="whatsapp" placeholder="e.g. +93 789 000 000">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="email" class="form-label">Email ID</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="student@example.com">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="current_address" class="form-label font-weight-semibold">Current Resident Address</label>
+                    <textarea class="form-control" id="current_address" name="current_address" rows="2"></textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="permanent_address" class="form-label">Permanent Resident Address</label>
+                    <textarea class="form-control" id="permanent_address" name="permanent_address" rows="2"></textarea>
+                </div>
+            </div>
+
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3 mt-4">👥 Next of Kin / Guardian & Academic Background</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="guardian_name" class="form-label">Guardian / Father Name</label>
+                    <input type="text" class="form-control" id="guardian_name" name="guardian_name">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="guardian_phone" class="form-label">Guardian Mobile Phone</label>
+                    <input type="text" class="form-control" id="guardian_phone" name="guardian_phone">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="emergency_contact" class="form-label">Emergency Hotline Contact</label>
+                    <input type="text" class="form-control" id="emergency_contact" name="emergency_contact">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="qualification" class="form-label">Highest Qualification</label>
+                    <input type="text" class="form-control" id="qualification" name="qualification" placeholder="e.g. High School Graduate, BCS">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="previous_institute" class="form-label">Previous Academic Institution</label>
+                    <input type="text" class="form-control" id="previous_institute" name="previous_institute">
+                </div>
+            </div>
+
+            <h5 class="text-orange font-weight-bold border-bottom pb-2 mb-3 mt-4">🛠️ Vocational Center & Program Assignment</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="department_id" class="form-label">Assigned Department</label>
+                    <select class="form-select" id="department_id" name="department_id">
+                        <option value="">Select...</option>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="course_id" class="form-label">Technical Course</label>
+                    <select class="form-select" id="course_id" name="course_id">
+                        <option value="">Select...</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}">{{ c.name }} ({{ c.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="batch_id" class="form-label">Assigned Batch</label>
+                    <select class="form-select" id="batch_id" name="batch_id">
+                        <option value="">Select...</option>
+                        {% for b in batches %}
+                        <option value="{{ b.id }}">{{ b.name }} ({{ b.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="shift" class="form-label">Assigned Timings & Shift</label>
+                    <select class="form-select" id="shift" name="shift">
+                        <option value="Morning Shift">Morning Shift</option>
+                        <option value="Evening Shift">Evening Shift</option>
+                        <option value="Weekend Shift">Weekend Shift</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="roll_number" class="form-label">Assigned Class Roll Number</label>
+                    <input type="text" class="form-control" id="roll_number" name="roll_number">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="admission_date" class="form-label font-weight-semibold">Admission Registration Date</label>
+                    <input type="date" class="form-control" id="admission_date" name="admission_date" value="{{ today_date }}">
+                </div>
+            </div>
+
+            <div class="mt-4 border-top pt-3 text-end">
+                <a href="{{ url_for('main.students_list') }}" class="btn btn-outline-secondary px-4 me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-5">💾 ADMIT & REGISTER STUDENT</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

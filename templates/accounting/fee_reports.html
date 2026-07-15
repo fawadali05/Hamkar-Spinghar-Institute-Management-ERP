@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Collections Reports{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h3 class="font-weight-bold">📋 Financial Fee Collections Summary</h3>
+        <p class="text-muted m-0">Consolidated reports of daily, weekly, monthly and yearly fee receipts collected from training programs.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('main.print_general_report', module='fee_collections') }}" class="btn btn-primary">🖨️ Export PDF Report</a>
+    </div>
+</div>
+
+<!-- Indicator boxes -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-light border-0 shadow-sm">
+            <div class="card-body py-4 text-center">
+                <small class="text-muted text-uppercase d-block mb-1">Today's Collections</small>
+                <h4 class="font-weight-bold m-0 text-success">{{ day_col | comma_format }} AFN</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-light border-0 shadow-sm">
+            <div class="card-body py-4 text-center">
+                <small class="text-muted text-uppercase d-block mb-1">Weekly Collections</small>
+                <h4 class="font-weight-bold m-0 text-success">{{ week_col | comma_format }} AFN</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-light border-0 shadow-sm">
+            <div class="card-body py-4 text-center">
+                <small class="text-muted text-uppercase d-block mb-1">Monthly Collections</small>
+                <h4 class="font-weight-bold m-0 text-success">{{ month_col | comma_format }} AFN</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-light border-0 shadow-sm">
+            <div class="card-body py-4 text-center">
+                <small class="text-muted text-uppercase d-block mb-1">Yearly Collections</small>
+                <h4 class="font-weight-bold m-0 text-success">{{ year_col | comma_format }} AFN</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white font-weight-bold">
+        📋 Chronological Collections Ledger
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Receipt No</th>
+                        <th>Student Details</th>
+                        <th>Course Program</th>
+                        <th>Date Paid</th>
+                        <th>Paid Amount</th>
+                        <th>Outstanding Due</th>
+                        <th>Teller</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in collections %}
+                    <tr>
+                        <td><b>{{ p.receipt_no }}</b></td>
+                        <td>{{ p.student.name if p.student else 'N/A' }}<br/><small class="text-muted">{{ p.student.student_id_str if p.student else 'N/A' }}</small></td>
+                        <td><small>{{ p.course.name if p.course else 'N/A' }}</small></td>
+                        <td>{{ p.date_paid }}</td>
+                        <td><b class="text-success">{{ p.total_paid | comma_format }} AFN</b></td>
+                        <td><b class="text-danger">{{ p.remaining_due | comma_format }} AFN</b></td>
+                        <td>{{ p.created_by or 'Admin' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

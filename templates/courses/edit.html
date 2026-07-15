@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Edit Course{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">✏️ Edit Technical Course</h3>
+        <p class="text-muted">Modify course parameters, durations, pricing guidelines, or assigned instructors.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Course Editor: {{ course.name }} ({{ course.code }})</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('main.edit_course', id=course.id) }}" method="POST">
+            <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1">📚 Program Specifications</h6>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="code" class="form-label font-weight-semibold">Course Code</label>
+                    <input type="text" class="form-control bg-light" id="code" value="{{ course.code }}" readonly>
+                    <small class="text-muted">Course codes are permanent.</small>
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label for="name" class="form-label font-weight-semibold">Course Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ course.name }}" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="department_id" class="form-label font-weight-semibold">Department *</label>
+                    <select class="form-select" id="department_id" name="department_id" required>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}" {% if course.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="instructor_id" class="form-label">Default Instructor</label>
+                    <select class="form-select" id="instructor_id" name="instructor_id">
+                        <option value="">Select senior teacher...</option>
+                        {% for ins in instructors %}
+                        <option value="{{ ins.id }}" {% if course.instructor_id == ins.id %}selected{% endif %}>{{ ins.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="duration_months" class="form-label font-weight-semibold">Duration (Months) *</label>
+                    <input type="number" class="form-control" id="duration_months" name="duration_months" value="{{ course.duration_months }}" min="1" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="theory_hours" class="form-label">Theory Hours</label>
+                    <input type="number" class="form-control" id="theory_hours" name="theory_hours" value="{{ course.theory_hours }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="practical_hours" class="form-label">Practical Hours</label>
+                    <input type="number" class="form-control" id="practical_hours" name="practical_hours" value="{{ course.practical_hours }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="status" class="form-label font-weight-bold text-orange">Course Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="Active" {% if course.status == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Inactive" {% if course.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                        <option value="Completed" {% if course.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1 mt-3">💰 Fee Schedule Settings (AFN)</h6>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="course_fee" class="form-label font-weight-semibold">Total Course Fee *</label>
+                    <input type="number" class="form-control" id="course_fee" name="course_fee" value="{{ course.course_fee }}" min="0" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="admission_fee" class="form-label font-weight-semibold">Admission Fee *</label>
+                    <input type="number" class="form-control" id="admission_fee" name="admission_fee" value="{{ course.admission_fee }}" min="0" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="monthly_fee" class="form-label font-weight-semibold">Monthly Tuition Fee *</label>
+                    <input type="number" class="form-control" id="monthly_fee" name="monthly_fee" value="{{ course.monthly_fee }}" min="0" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="lab_fee" class="form-label">Practical Lab Fee</label>
+                    <input type="number" class="form-control" id="lab_fee" name="lab_fee" value="{{ course.lab_fee }}" min="0">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="exam_fee" class="form-label">Exam Fee</label>
+                    <input type="number" class="form-control" id="exam_fee" name="exam_fee" value="{{ course.exam_fee }}" min="0">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="certificate_fee" class="form-label">Certificate Fee</label>
+                    <input type="number" class="form-control" id="certificate_fee" name="certificate_fee" value="{{ course.certificate_fee }}" min="0">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="max_discount" class="form-label">Max Discount (%)</label>
+                    <input type="number" class="form-control" id="max_discount" name="max_discount" value="{{ course.max_discount }}" min="0" max="100">
+                </div>
+            </div>
+
+            <h6 class="text-orange font-weight-bold mb-3 border-bottom pb-1 mt-3">📖 Course Materials & Outlines</h6>
+            <div class="mb-3">
+                <label for="course_outline" class="form-label">Technical Outline Curriculum</label>
+                <textarea class="form-control" id="course_outline" name="course_outline" rows="3">{{ course.course_outline }}</textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="books" class="form-label">Assigned Textbooks / Guides</label>
+                    <input type="text" class="form-control" id="books" name="books" value="{{ course.books or '' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="practical_lab" class="form-label">Assigned Practical Lab Workstation</label>
+                    <input type="text" class="form-control" id="practical_lab" name="practical_lab" value="{{ course.practical_lab or '' }}">
+                </div>
+            </div>
+
+            <div class="text-end border-top pt-3">
+                <a href="{{ url_for('main.courses') }}" class="btn btn-outline-secondary me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">💾 SAVE UPDATED COURSE</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

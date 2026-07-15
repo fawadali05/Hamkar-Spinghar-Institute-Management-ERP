@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Pending Dues{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h3 class="font-weight-bold">⏳ Outstanding Student Dues</h3>
+        <p class="text-muted m-0">Roster of students with pending balances or partial unpaid installments.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button type="button" class="btn btn-primary" onclick="window.print();">🖨️ Print Due Report</button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-danger text-white">
+        <h5 class="m-0">Outstanding Balances Ledger</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Receipt Ref</th>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Course Program</th>
+                        <th>Last Paid Date</th>
+                        <th>Total Paid Already</th>
+                        <th>Remaining Balance Due</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in due_payments %}
+                    <tr>
+                        <td><b>{{ p.receipt_no }}</b></td>
+                        <td>{{ p.student.name if p.student else 'N/A' }}</td>
+                        <td><b>{{ p.student.student_id_str if p.student else 'N/A' }}</b></td>
+                        <td><small>{{ p.course.name if p.course else 'N/A' }}</small></td>
+                        <td>{{ p.date_paid }}</td>
+                        <td><span class="text-success font-weight-bold">{{ p.total_paid | comma_format }} AFN</span></td>
+                        <td><span class="text-danger font-weight-bold" style="font-size: 1rem;">{{ p.remaining_due | comma_format }} AFN</span></td>
+                        <td class="text-center no-print">
+                            <a href="{{ url_for('main.student_fees') }}" class="btn btn-sm btn-outline-danger">💵 Process Balance</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            🎉 Excellent: No outstanding dues or pending partial payments are currently recorded!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

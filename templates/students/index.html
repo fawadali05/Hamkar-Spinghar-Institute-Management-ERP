@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Students Directory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">🎓 Students Directory</h3>
+        <p class="text-muted m-0">View, search, edit, print profiles & ID cards of registered students.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        {% if session.get('role') in ['Super Admin', 'Receptionist / Admission Officer'] %}
+        <a href="{{ url_for('main.add_student') }}" class="btn btn-primary px-4">➕ ADMIT NEW STUDENT</a>
+        {% endif %}
+        <a href="{{ url_for('main.export_students_excel') }}" class="btn btn-success">Excel Export</a>
+    </div>
+</div>
+
+<!-- Search and Filtering Form -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.students_list') }}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="search" class="form-label font-weight-bold">Search Student</label>
+                <input type="text" class="form-control" id="search" name="search" placeholder="ID, Name, CNIC, Phone" value="{{ search }}">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="department_id" class="form-label font-weight-bold">Department</label>
+                <select class="form-select" id="department_id" name="department_id">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                    <option value="{{ d.id }}" {% if selected_dept|string == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="batch_id" class="form-label font-weight-bold">Batch</label>
+                <select class="form-select" id="batch_id" name="batch_id">
+                    <option value="">All Batches</option>
+                    {% for b in batches %}
+                    <option value="{{ b.id }}" {% if selected_batch|string == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">🔍 FILTER</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Master Table Card -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0" style="font-size: 0.9rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th>Photo</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Father Name</th>
+                        <th>Phone Number</th>
+                        <th>Department</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/students/' + s.photo if s.photo else 'default_student.png') }}" 
+                                 class="rounded-circle border" style="width: 40px; height: 40px; object-fit: cover;" alt="student img">
+                        </td>
+                        <td>
+                            <b>{{ s.student_id_str }}</b><br/>
+                            <small class="text-muted">{{ s.admission_no }}</small>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('main.student_profile', id=s.id) }}" class="text-decoration-none font-weight-bold text-primary-custom">
+                                {{ s.name }}
+                            </a>
+                        </td>
+                        <td>{{ s.father_name }}</td>
+                        <td>{{ s.phone }}</td>
+                        <td><small>{{ s.department.name if s.department else 'N/A' }}</small></td>
+                        <td><small>{{ s.course.name if s.course else 'N/A' }}</small></td>
+                        <td>
+                            <span class="badge {% if s.status == 'Active' %}bg-success{% elif s.status == 'Completed' %}bg-primary{% else %}bg-danger{% endif %}">
+                                {{ s.status }}
+                            </span>
+                        </td>
+                        <td class="text-center no-print">
+                            <div class="btn-group">
+                                <a href="{{ url_for('main.student_profile', id=s.id) }}" class="btn btn-sm btn-outline-primary" title="View Profile">👁️ View</a>
+                                {% if session.get('role') in ['Super Admin', 'Receptionist / Admission Officer'] %}
+                                <a href="{{ url_for('main.edit_student', id=s.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">✏️ Edit</a>
+                                <a href="{{ url_for('main.student_card_pdf', id=s.id) }}" class="btn btn-sm btn-outline-info" title="ID Card PDF">🪪 ID Card</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            ⚠️ No student records match the given criteria. Register a student to populate the grid.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Attendance Matrix Report{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">📊 Attendance Matrix Report</h3>
+        <p class="text-muted">Monthly tabular matrix of recorded student or staff attendance.</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.attendance_reports') }}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="user_type" class="form-label font-weight-bold">Roster Type</label>
+                <select class="form-select" id="user_type" name="user_type">
+                    <option value="Student" {% if user_type == 'Student' %}selected{% endif %}>Students</option>
+                    <option value="Staff" {% if user_type == 'Staff' %}selected{% endif %}>Employees & Staff</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="month" class="form-label font-weight-bold">Month</label>
+                <select class="form-select" id="month" name="month">
+                    <option value="01" {% if month == '01' %}selected{% endif %}>January</option>
+                    <option value="02" {% if month == '02' %}selected{% endif %}>February</option>
+                    <option value="03" {% if month == '03' %}selected{% endif %}>March</option>
+                    <option value="04" {% if month == '04' %}selected{% endif %}>April</option>
+                    <option value="05" {% if month == '05' %}selected{% endif %}>May</option>
+                    <option value="06" {% if month == '06' %}selected{% endif %}>June</option>
+                    <option value="07" {% if month == '07' %}selected{% endif %}>July</option>
+                    <option value="08" {% if month == '08' %}selected{% endif %}>August</option>
+                    <option value="09" {% if month == '09' %}selected{% endif %}>September</option>
+                    <option value="10" {% if month == '10' %}selected{% endif %}>October</option>
+                    <option value="11" {% if month == '11' %}selected{% endif %}>November</option>
+                    <option value="12" {% if month == '12' %}selected{% endif %}>December</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="year" class="form-label font-weight-bold">Year</label>
+                <select class="form-select" id="year" name="year">
+                    {% for y in [2025, 2026, 2027, 2028] %}
+                    <option value="{{ y }}" {% if year|string == y|string %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-primary">📊 GENERATE MATRIX</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if targets %}
+<!-- Matrix Grid -->
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Roster Attendance Calendar: {{ month }} / {{ year }}</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm m-0 align-middle text-center" style="font-size: 0.75rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-start" style="font-size: 0.85rem; min-width: 140px; position: sticky; left: 0; background: #f8fafc; z-index: 5;">Name</th>
+                        {% for day in days_list %}
+                        <th style="min-width: 24px;">{{ day.day }}</th>
+                        {% endfor %}
+                        <th style="min-width: 35px; background: #e0f2fe;">P</th>
+                        <th style="min-width: 35px; background: #fee2e2;">A</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in targets %}
+                    <tr>
+                        <td class="text-start font-weight-bold" style="font-size: 0.8rem; position: sticky; left: 0; background: #ffffff; z-index: 5; border-right: 2px solid #cbd5e1;">
+                            {% if user_type == 'Student' %}
+                            {{ t.name }}
+                            {% else %}
+                            {{ t.full_name }}
+                            {% endif %}
+                        </td>
+                        
+                        {% set p_count = namespace(val=0) %}
+                        {% set a_count = namespace(val=0) %}
+                        
+                        {% for day in days_list %}
+                            {% set status = attendance_map.get(t.id, {}).get(day.day, '') %}
+                            <td>
+                                {% if status == 'Present' %}
+                                    <span class="text-success font-weight-bold">P</span>
+                                    {% set p_count.val = p_count.val + 1 %}
+                                {% elif status == 'Absent' %}
+                                    <span class="text-danger font-weight-bold">A</span>
+                                    {% set a_count.val = a_count.val + 1 %}
+                                {% elif status == 'Late' %}
+                                    <span class="text-warning font-weight-bold">L</span>
+                                    {% set p_count.val = p_count.val + 1 %}
+                                {% elif status == 'Leave' %}
+                                    <span class="text-info font-weight-bold">Lv</span>
+                                {% elif status == 'Half Day' %}
+                                    <span class="text-primary font-weight-bold">H</span>
+                                    {% set p_count.val = p_count.val + 0.5 %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        
+                        <td class="font-weight-bold text-success" style="background: #f0f9ff;">{{ p_count.val }}</td>
+                        <td class="font-weight-bold text-danger" style="background: #fef2f2;">{{ a_count.val }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

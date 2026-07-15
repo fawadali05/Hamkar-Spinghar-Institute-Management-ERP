@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Certificates Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">📜 Course Certificate Management</h3>
+        <p class="text-muted m-0">Issue, print, verify and track course completion certificates with QR/Barcode security.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#generateCertModal">
+            ➕ ISSUE NEW CERTIFICATE
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Certificate No</th>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Department</th>
+                        <th>Course / Program</th>
+                        <th>Date Issued</th>
+                        <th>Status</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in certs %}
+                    <tr>
+                        <td><b>{{ c.certificate_number }}</b></td>
+                        <td>{{ c.student.name if c.student else 'N/A' }}</td>
+                        <td>{{ c.student.student_id_str if c.student else 'N/A' }}</td>
+                        <td><small>{{ c.department.name if c.department else 'N/A' }}</small></td>
+                        <td><small>{{ c.course.name if c.course else 'N/A' }}</small></td>
+                        <td>{{ c.date_issued }}</td>
+                        <td>
+                            <span class="badge {% if c.status == 'Original' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ c.status }}
+                            </span>
+                        </td>
+                        <td class="text-center no-print">
+                            <div class="btn-group">
+                                <a href="{{ url_for('main.print_certificate', id=c.id) }}" class="btn btn-sm btn-outline-primary" target="_blank">🖨️ Print Certificate</a>
+                                {% if session.get('role') == 'Super Admin' and c.status == 'Original' %}
+                                <form action="{{ url_for('main.issue_duplicate_certificate', id=c.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Flag certificate as DUPLICATE issued?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">⚠️ Flag Duplicate</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Issue Certificate Modal -->
+<div class="modal fade" id="generateCertModal" tabindex="-1" aria-labelledby="generateCertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="generateCertModalLabel">➕ Issue New Course Certificate</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.certificates') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label font-weight-semibold">Select Student *</label>
+                        <select class="form-select" id="student_id" name="student_id" required>
+                            <option value="">Choose student...</option>
+                            {% for s in students %}
+                            <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id_str }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="department_id" class="form-label font-weight-semibold">Select Department *</label>
+                        <select class="form-select" id="department_id" name="department_id" required>
+                            <option value="">Choose dept...</option>
+                            {% for d in departments %}
+                            <option value="{{ d.id }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="course_id" class="form-label font-weight-semibold">Select Completed Course *</label>
+                        <select class="form-select" id="course_id" name="course_id" required>
+                            <option value="">Choose course...</option>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}">{{ c.name }} ({{ c.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info py-2" style="font-size: 0.8rem;">
+                        ℹ️ <b>Certificate Security:</b> Certificates automatically get assigned an offline-unique code, tracking barcodes, and a QR verification node on completion.
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💾 COMPUTE & ISSUE</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

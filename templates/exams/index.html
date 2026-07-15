@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Examination Marks Entry{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">📝 Technical Examination Results Registry</h3>
+        <p class="text-muted">Enter student examination marks for theory, practicals, quizzes and assignments.</p>
+    </div>
+</div>
+
+<!-- Selection Form -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.exams') }}" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="batch_id" class="form-label font-weight-bold">Select Active Batch</label>
+                <select class="form-select" id="batch_id" name="batch_id" required>
+                    <option value="">Choose batch...</option>
+                    {% for b in batches %}
+                    <option value="{{ b.id }}" {% if selected_batch_id == b.id %}selected{% endif %}>{{ b.name }} ({{ b.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-5">
+                <label for="exam_name" class="form-label font-weight-bold">Select Exam Type</label>
+                <select class="form-select" id="exam_name" name="exam_name" required>
+                    <option value="Final Exam" {% if exam_name == 'Final Exam' %}selected{% endif %}>Final Exam</option>
+                    <option value="Mid Exam" {% if exam_name == 'Mid Exam' %}selected{% endif %}>Mid Exam</option>
+                    <option value="Assignment Score" {% if exam_name == 'Assignment Score' %}selected{% endif %}>Practical Assignment</option>
+                    <option value="Quiz Exam" {% if exam_name == 'Quiz Exam' %}selected{% endif %}>Class Quiz Exam</option>
+                </select>
+            </div>
+            
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">🔍 LOAD SCORESHEET</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_batch_id and students %}
+<!-- Marks Entry Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white d-flex align-items-center">
+        <h5 class="m-0">Marks Entry Sheet: {{ course.name if course else 'N/A' }} ({{ exam_name }})</h5>
+        <span class="badge bg-secondary ms-auto">Students count: {{ students|length }}</span>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('main.exams') }}">
+            <!-- Keep context hidden inputs -->
+            <input type="hidden" name="batch_id" value="{{ selected_batch_id }}">
+            <input type="hidden" name="exam_name" value="{{ exam_name }}">
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th class="text-start">Student Details</th>
+                            <th style="width: 120px;">Theory Marks (Max 40)</th>
+                            <th style="width: 120px;">Practical Marks (Max 45)</th>
+                            <th style="width: 120px;">Assignments (Max 10)</th>
+                            <th style="width: 120px;">Quizzes (Max 5)</th>
+                            <th style="width: 120px;">Saved Total</th>
+                            <th style="width: 100px;">Saved Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        {% set saved = recorded_marks.get(s.id, {}) %}
+                        <tr>
+                            <td class="text-start">
+                                <b>{{ s.name }}</b><br/>
+                                <small class="text-muted">Student ID: {{ s.student_id_str }} | Roll No: {{ s.roll_number or 'N/A' }}</small>
+                            </td>
+                            <td>
+                                <input type="number" class="form-control text-center marks-input" step="0.1" min="0" max="40" name="theory_marks_{{ s.id }}" value="{{ saved.get('theory', 0.0) }}">
+                            </td>
+                            <td>
+                                <input type="number" class="form-control text-center marks-input" step="0.1" min="0" max="45" name="practical_marks_{{ s.id }}" value="{{ saved.get('practical', 0.0) }}">
+                            </td>
+                            <td>
+                                <input type="number" class="form-control text-center marks-input" step="0.1" min="0" max="10" name="assignment_marks_{{ s.id }}" value="{{ saved.get('assignment', 0.0) }}">
+                            </td>
+                            <td>
+                                <input type="number" class="form-control text-center marks-input" step="0.1" min="0" max="5" name="quiz_marks_{{ s.id }}" value="{{ saved.get('quiz', 0.0) }}">
+                            </td>
+                            <td class="text-center font-weight-bold">
+                                {{ saved.get('total', 0.0) }} / 100
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary" style="font-size: 0.9rem;">{{ saved.get('grade', '-') }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-4 border-top pt-3 d-flex justify-content-between align-items-center">
+                <span class="text-muted" style="font-size: 0.8rem;">💡 Grading Ratios: A+ (>=90), A (>=80), B (>=70), C (>=60), D (>=50), F (<50).</span>
+                <button type="submit" class="btn btn-success px-5 py-2">💾 RECORD & COMPUTE RESULTS</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% elif selected_batch_id %}
+<div class="alert alert-warning text-center mt-4">
+    ⚠️ No students assigned to this class yet. Cannot enter marks.
+</div>
+{% endif %}
+{% endblock %}

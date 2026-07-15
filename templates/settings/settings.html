@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="font-weight-bold">⚙️ Global ERP System Settings</h3>
+        <p class="text-muted">Configure organization details, manage system operator users, and perform offline database backups & restores.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column: Institute Profile Configuration -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary-custom text-white">
+                <h5 class="m-0">🏫 Institute Profile</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('main.settings') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="institute_name" class="form-label font-weight-bold">Institute Name *</label>
+                        <input type="text" class="form-control" id="institute_name" name="institute_name" value="{{ system_settings.institute_name }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Physical Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2">{{ system_settings.address }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Contact Phones</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ system_settings.phone }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ system_settings.email }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="website" class="form-label">Official Website</label>
+                            <input type="text" class="form-control" id="website" name="website" value="{{ system_settings.website }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="logo" class="form-label">Institute Logo (JPEG/PNG)</label>
+                            <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="session_year" class="form-label">Active Session Year</label>
+                            <input type="text" class="form-control" id="session_year" name="session_year" value="{{ system_settings.session_year }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="currency" class="form-label font-weight-bold">System Currency Code</label>
+                            <input type="text" class="form-control" id="currency" name="currency" value="{{ system_settings.currency }}" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-2">💾 SAVE CONFIGURATIONS</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Database Maintenance & User Access control -->
+    <div class="col-md-6 mb-4">
+        <!-- DB Backup & Restore -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary-custom text-white">
+                <h5 class="m-0">📦 Database Maintenance (Fully Offline)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-8">
+                        <h6 class="font-weight-bold m-0 text-primary-custom">Generate Local Clone Backup</h6>
+                        <small class="text-muted">Generates a complete time-stamped clone copy of the active SQLite database in <code>backups/</code>.</small>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <form action="{{ url_for('main.database_backup') }}" method="POST">
+                            <button type="submit" class="btn btn-success btn-sm w-100 py-2">📦 BACKUP NOW</button>
+                        </form>
+                    </div>
+                </div>
+
+                <hr/>
+
+                <form action="{{ url_for('main.database_restore') }}" method="POST" onsubmit="return confirm('WARNING: Restoring database will overwrite all current student registrations, marks & payments in memory! Proceed?');">
+                    <div class="mb-3">
+                        <label for="backup_file" class="form-label font-weight-semibold text-danger">Choose Restore Backup Point</label>
+                        <select class="form-select" id="backup_file" name="backup_file" required>
+                            <option value="">Load backups points list...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2">🔄 RESTORE ACTIVE DATABASE</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- User Access operator creation -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex align-items-center">
+                <h5 class="m-0 font-weight-bold text-primary-custom">👥 Manage ERP System Operators</h5>
+                <button type="button" class="btn btn-sm btn-outline-primary ms-auto" data-bs-toggle="collapse" data-bs-target="#addUserCollapse">
+                    ➕ Create User
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Collapsible create form -->
+                <div class="collapse mb-4 p-3 bg-light border rounded" id="addUserCollapse">
+                    <form action="{{ url_for('main.add_user') }}" method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-control form-control-sm" name="full_name" required>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Username *</label>
+                                <input type="text" class="form-control form-control-sm" name="username" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Password *</label>
+                                <input type="password" class="form-control form-control-sm" name="password" required>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Email ID *</label>
+                                <input type="email" class="form-control form-control-sm" name="email" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Role *</label>
+                                <select class="form-select form-select-sm" name="role" required>
+                                    <option value="Super Admin">Super Admin</option>
+                                    <option value="Accountant">Accountant</option>
+                                    <option value="Receptionist / Admission Officer">Receptionist / Admission Officer</option>
+                                    <option value="Teacher">Teacher</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control form-control-sm" name="phone">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-success w-100 mt-2">💾 SAVE OPERATOR</button>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle m-0" style="font-size: 0.85rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td><b>{{ u.username }}</b></td>
+                                <td>{{ u.full_name }}</td>
+                                <td><span class="badge bg-secondary">{{ u.role }}</span></td>
+                                <td><span class="badge bg-success">{{ u.status }}</span></td>
+                                <td class="text-center">
+                                    {% if u.username != 'admin' %}
+                                    <form action="{{ url_for('main.delete_user', id=u.id) }}" method="POST" onsubmit="return confirm('Erase operator?');">
+                                        <button type="submit" class="btn btn-xs btn-outline-danger p-0 px-2" style="font-size: 0.75rem;">Delete</button>
+                                    </form>
+                                    {% else %}
+                                    <small class="text-muted">Master Protected</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Fetch backup points list using Ajax and populate dropdown
+        $.ajax({
+            url: "{{ url_for('main.get_backups') }}",
+            method: "GET",
+            success: function(response) {
+                const select = document.getElementById('backup_file');
+                select.innerHTML = '<option value="">-- Choose Backup Point --</option>';
+                if (response.backups && response.backups.length > 0) {
+                    response.backups.forEach(function(f) {
+                        const opt = document.createElement('option');
+                        opt.value = f;
+                        opt.textContent = f;
+                        select.appendChild(opt);
+                    });
+                } else {
+                    select.innerHTML = '<option value="">No backup files found in backups/</option>';
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

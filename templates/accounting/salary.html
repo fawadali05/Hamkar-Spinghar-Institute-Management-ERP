@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Payroll Salary Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h3 class="font-weight-bold">💳 Payroll & Salary Management</h3>
+        <p class="text-muted m-0">Process monthly staff payrolls, authorize allowances/overtimes, log deductions and download pay slips.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#disburseSalaryModal">
+            ➕ PROCESS PAYROLL SALARY
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary-custom text-white">
+        <h5 class="m-0">Disbursement History</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle m-0 datatable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date Paid</th>
+                        <th>Slip No</th>
+                        <th>Employee Details</th>
+                        <th>Role / Position</th>
+                        <th>Payroll Month/Year</th>
+                        <th>Net Paid Amount (AFN)</th>
+                        <th>Payment Mode</th>
+                        <th class="text-center no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in salary_payments %}
+                    <tr>
+                        <td>{{ p.date }}</td>
+                        <td><b>{{ p.salary_slip_no }}</b></td>
+                        <td>{{ p.staff.full_name if p.staff else 'N/A' }}<br/><small class="text-muted">{{ p.staff.employee_id_str if p.staff else 'N/A' }}</small></td>
+                        <td><span class="badge bg-secondary">{{ p.staff.designation if p.staff else 'N/A' }}</span></td>
+                        <td>{{ p.month }} / {{ p.year }}</td>
+                        <td><b class="text-success">{{ p.total_paid | comma_format }}</b></td>
+                        <td>{{ p.payment_mode }}</td>
+                        <td class="text-center no-print">
+                            <a href="{{ url_for('main.print_salary_slip', id=p.id) }}" class="btn btn-sm btn-outline-success">🖨️ Salary Slip</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Disburse Salary Modal -->
+<div class="modal fade" id="disburseSalaryModal" tabindex="-1" aria-labelledby="disburseSalaryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-custom text-white">
+                <h5 class="modal-title" id="disburseSalaryModalLabel">➕ Process Staff Monthly Payroll</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('main.salaries') }}" method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="staff_id" class="form-label font-weight-semibold">Select Employee *</label>
+                            <select class="form-select" id="staff_id" name="staff_id" onchange="autoFillBaseSalary()" required>
+                                <option value="">Choose employee...</option>
+                                {% for s in staff %}
+                                <option value="{{ s.id }}" data-salary="{{ s.salary }}">{{ s.full_name }} ({{ s.employee_id_str }}) - Base: {{ s.salary }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="month" class="form-label font-weight-semibold">Payroll Month *</label>
+                            <select class="form-select" id="month" name="month" required>
+                                <option value="January">January</option>
+                                <option value="February">February</option>
+                                <option value="March">March</option>
+                                <option value="April">April</option>
+                                <option value="May">May</option>
+                                <option value="June">June</option>
+                                <option value="July">July</option>
+                                <option value="August">August</option>
+                                <option value="September">September</option>
+                                <option value="October">October</option>
+                                <option value="November">November</option>
+                                <option value="December">December</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="year" class="form-label font-weight-semibold">Payroll Year *</label>
+                            <input type="number" class="form-control" id="year" name="year" value="2026" required>
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-12"><h6 class="text-orange font-weight-bold mb-3">💰 Earnings & Overtimes (AFN)</h6></div>
+                        <div class="col-md-4 mb-3">
+                            <label for="base_salary" class="form-label font-weight-semibold">Base Contract Salary *</label>
+                            <input type="number" class="form-control" id="base_salary" name="base_salary" value="0" min="0" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="allowances" class="form-label">Allowances</label>
+                            <input type="number" class="form-control" id="allowances" name="allowances" value="0" min="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="overtime" class="form-label">Overtime / Extra Hours</label>
+                            <input type="number" class="form-control" id="overtime" name="overtime" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-12"><h6 class="text-danger font-weight-bold mb-3">🛡️ Deductions & Adjustments (AFN)</h6></div>
+                        <div class="col-md-4 mb-3">
+                            <label for="deductions" class="form-label text-danger font-weight-bold">Salary Deductions (-)</label>
+                            <input type="number" class="form-control text-danger" id="deductions" name="deductions" value="0" min="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="bonus" class="form-label text-success font-weight-bold">Special Performance Bonus (+)</label>
+                            <input type="number" class="form-control text-success" id="bonus" name="bonus" value="0" min="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="payment_mode" class="form-label">Disbursal Mode</label>
+                            <select class="form-select" id="payment_mode" name="payment_mode">
+                                <option value="Cash" selected>Cash Payout</option>
+                                <option value="Bank Transfer">Bank Wire Transfer</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label">Audit Remarks</label>
+                        <input type="text" class="form-control" id="remarks" name="remarks" placeholder="Any specific payroll adjustments reason...">
+                    </div>
+
+                    <div class="text-end border-top pt-3">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4">💳 RUN PAYROLL & DISBURSE</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function autoFillBaseSalary() {
+        const staffSelect = document.getElementById('staff_id');
+        const selectedOption = staffSelect.options[staffSelect.selectedIndex];
+        const baseSalaryInput = document.getElementById('base_salary');
+        if (selectedOption) {
+            const salary = selectedOption.getAttribute('data-salary') || 0;
+            baseSalaryInput.value = salary;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h3 class="font-weight-bold">👤 Student Profile Portal</h3>
+        <p class="text-muted m-0">Biographical database sheet, attendance history, academic marks & ledger receipts.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group shadow-sm">
+            <a href="{{ url_for('main.student_card_pdf', id=student.id) }}" class="btn btn-outline-primary">🪪 Double-Sided ID Card</a>
+            <a href="{{ url_for('main.print_admission_form', id=student.id) }}" class="btn btn-outline-success">🖨️ Admission Form</a>
+            <a href="{{ url_for('main.student_fee_card_pdf', id=student.id) }}" class="btn btn-outline-warning">💰 Print Fee Card</a>
+            {% if session.get('role') in ['Super Admin', 'Receptionist / Admission Officer'] %}
+            <a href="{{ url_for('main.edit_student', id=student.id) }}" class="btn btn-primary">✏️ Edit Profile</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Student Quick Summary Column -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm mb-4 text-center">
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='uploads/students/' + student.photo if student.photo else 'default_student.png') }}" 
+                     class="img-fluid rounded border mb-3 shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Photo">
+                
+                <h4 class="font-weight-bold m-0">{{ student.name }}</h4>
+                <p class="text-orange font-weight-semibold m-0">{{ student.student_id_str }}</p>
+                <small class="text-muted d-block mb-3">Admission Code: <b>{{ student.admission_no }}</b></small>
+                
+                <span class="badge {% if student.status == 'Active' %}bg-success{% elif student.status == 'Completed' %}bg-primary{% else %}bg-danger{% endif %} px-3 py-2">
+                    {{ student.status }}
+                </span>
+                
+                <hr/>
+                
+                <div class="row text-start" style="font-size: 0.85rem;">
+                    <div class="col-6 mb-2"><b>Class Roll No:</b></div> <div class="col-6 text-end text-muted">{{ student.roll_number or 'N/A' }}</div>
+                    <div class="col-6 mb-2"><b>Timings / Shift:</b></div> <div class="col-6 text-end text-muted">{{ student.shift or 'N/A' }}</div>
+                    <div class="col-6 mb-2"><b>Admission Date:</b></div> <div class="col-6 text-end text-muted">{{ student.admission_date }}</div>
+                    <div class="col-6"><b>Completion Date:</b></div> <div class="col-6 text-end text-muted">{{ student.completion_date or 'In Progress' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Metric Widget -->
+        <div class="card shadow-sm p-3">
+            <h6 class="font-weight-bold text-primary-custom mb-3">📅 Attendance Rate</h6>
+            <div class="progress mb-2" style="height: 18px;">
+                <div class="progress-bar {% if attendance_rate >= 80 %}bg-success{% elif attendance_rate >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                     role="progressbar" style="width: {{ attendance_rate }}%;" aria-valuenow="{{ attendance_rate }}" aria-valuemin="0" aria-valuemax="100">
+                    {{ attendance_rate | round(1) }}%
+                </div>
+            </div>
+            <small class="text-muted">Required minimum: <b>80%</b> class attendance rate for certificate qualification.</small>
+        </div>
+        
+        <!-- Super Admin Delete block -->
+        {% if session.get('role') == 'Super Admin' %}
+        <div class="card border-danger shadow-sm mt-4 p-3 bg-light">
+            <h6 class="font-weight-bold text-danger mb-2">⚠️ Danger Zone</h6>
+            <p class="text-muted" style="font-size: 0.75rem;">Permanently remove this student profile, financial histories and grade records from the offline workstation.</p>
+            <form action="{{ url_for('main.delete_student', id=student.id) }}" method="POST" onsubmit="return confirm('WARNING: Are you absolutely sure you want to permanently erase this student from the system? This action is non-reversible.');">
+                <button type="submit" class="btn btn-sm btn-danger w-100">🚫 PERMANENTLY ERASE RECORD</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Student Details Tabs Column -->
+    <div class="col-md-8 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active font-weight-bold" id="bio-tab" data-bs-toggle="tab" data-bs-target="#bio" type="button" role="tab">👤 Biographical Profile</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link font-weight-bold" id="fin-tab" data-bs-toggle="tab" data-bs-target="#fin" type="button" role="tab">💰 Fee Receipts</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link font-weight-bold" id="exam-tab" data-bs-toggle="tab" data-bs-target="#exam" type="button" role="tab">📝 Exam Transcripts</button>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="card-body tab-content" id="profileTabsContent">
+                <!-- Bio Tab Content -->
+                <div class="tab-pane fade show active" id="bio" role="tabpanel">
+                    <h5 class="text-primary-custom font-weight-bold mb-3">Identity & Family Tree</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Father's Name</span>
+                            <b class="text-dark">{{ student.father_name }}</b>
+                        </div>
+                        <div class="col-md-6 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Grandfather's Name</span>
+                            <b class="text-dark">{{ student.grand_father_name or 'N/A' }}</b>
+                        </div>
+                        <div class="col-md-6 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">CNIC / Tazkira No</span>
+                            <b class="text-dark">{{ student.cnic }}</b>
+                        </div>
+                        <div class="col-md-6 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Date of Birth</span>
+                            <b class="text-dark">{{ student.dob or 'N/A' }}</b>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary-custom font-weight-bold mb-3">Contact Channels</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Phone Number</span>
+                            <b class="text-dark">{{ student.phone }}</b>
+                        </div>
+                        <div class="col-md-6 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">WhatsApp Number</span>
+                            <b class="text-dark">{{ student.whatsapp or 'N/A' }}</b>
+                        </div>
+                        <div class="col-md-12 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Resident Address (Current)</span>
+                            <span class="text-dark">{{ student.current_address or 'N/A' }}</span>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary-custom font-weight-bold mb-3">Vocational Training Assignment</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Department</span>
+                            <b class="text-dark">{{ student.department.name if student.department else 'N/A' }}</b>
+                        </div>
+                        <div class="col-md-4 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Assigned Program Course</span>
+                            <b class="text-dark">{{ student.course.name if student.course else 'N/A' }}</b>
+                        </div>
+                        <div class="col-md-4 border-bottom pb-2">
+                            <span class="text-muted d-block" style="font-size: 0.8rem;">Batch Code</span>
+                            <b class="text-dark">{{ student.batch.name if student.batch else 'N/A' }}</b>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Tab Content -->
+                <div class="tab-pane fade" id="fin" role="tabpanel">
+                    <h5 class="text-primary-custom font-weight-bold mb-3">Payment Ledger Transactions</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle table-sm" style="font-size: 0.85rem;">
+                            <thead>
+                                <tr>
+                                    <th>Receipt No</th>
+                                    <th>Date Paid</th>
+                                    <th>Payment Mode</th>
+                                    <th>Total Paid</th>
+                                    <th>Dues Pending</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in payments %}
+                                <tr>
+                                    <td><b>{{ p.receipt_no }}</b></td>
+                                    <td>{{ p.date_paid }}</td>
+                                    <td>{{ p.payment_mode }}</td>
+                                    <td>{{ p.total_paid | comma_format }} {{ system_settings.currency }}</td>
+                                    <td class="text-danger font-weight-bold">{{ p.remaining_due | comma_format }} {{ system_settings.currency }}</td>
+                                    <td class="text-center">
+                                        <a href="{{ url_for('main.print_receipt', id=p.id) }}" class="btn btn-sm btn-outline-success">🖨️ Receipt</a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No fee payments cataloged yet for this student.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Exam Tab Content -->
+                <div class="tab-pane fade" id="exam" role="tabpanel">
+                    <h5 class="text-primary-custom font-weight-bold mb-3">Academic Exam Scores & Transcript Cards</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle table-sm" style="font-size: 0.85rem;">
+                            <thead>
+                                <tr>
+                                    <th>Exam Type</th>
+                                    <th>Theory</th>
+                                    <th>Practical</th>
+                                    <th>Quiz/Assig</th>
+                                    <th>Total Score</th>
+                                    <th>Grade</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in results %}
+                                <tr>
+                                    <td><b>{{ r.exam_name }}</b></td>
+                                    <td>{{ r.theory_marks }}</td>
+                                    <td>{{ r.practical_marks }}</td>
+                                    <td>{{ r.assignment_marks + r.quiz_marks }}</td>
+                                    <td><b>{{ r.total_marks }} / 100</b></td>
+                                    <td><span class="badge bg-secondary">{{ r.grade or 'N/A' }}</span></td>
+                                    <td>
+                                        <span class="badge {% if r.status == 'Passed' %}bg-success{% else %}bg-danger{% endif %}">
+                                            {{ r.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">No examination scores written yet.</td>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if results %}
+                    <div class="text-end mt-3">
+                        <a href="{{ url_for('main.print_result_card', id=student.id) }}" class="btn btn-sm btn-outline-primary">🖨️ Print Transcript</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
